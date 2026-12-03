@@ -210,7 +210,7 @@ async function pump(){if(pumping)return;pumping=true;
 function renderSegs(){const g=$('sg');if(!g)return;
   const L={antri:['Menunggu',''],kirim:['Mentranskrip...','run'],ok:['Selesai','ok'],gagal:['Gagal','err'],lewat:['Terlalu pendek, dilewati','']};
   const ordered=SEGS.slice().sort((a,b)=>a.idx-b.idx);
-  g.innerHTML=ordered.length?ordered.map(s=>`<div class="seg"><span>Potongan ${s.idx+1}</span><span style="display:flex;gap:8px;align-items:center">${s.state==='gagal'?`<button class="pill" data-r="${s.idx}" type="button">Ulangi</button>`:''}<span class="badge ${L[s.state][1]}" title="${esc(s.err)}">${L[s.state][0]}</span></span></div>`).join(''):'<p class="hint">Potongan pertama dikirim setelah sekitar 6 menit merekam.</p>';
+  g.innerHTML=ordered.length?ordered.map(s=>`<div class="seg"><span>Potongan ${s.idx+1}</span><span style="display:flex;gap:8px;align-items:center">${s.state==='gagal'?`<button class="pill" data-r="${s.idx}" type="button">Ulangi</button>`:''}<span class="badge ${L[s.state][1]}" title="${esc(s.err)}">${L[s.state][0]}</span></span></div>${s.state==='gagal'&&s.err?`<p class="msg err" style="font-size:13px;margin:0 0 4px 12px">Penyebab: ${esc(s.err)}</p>`:''}`).join(''):'<p class="hint">Potongan pertama dikirim setelah sekitar 6 menit merekam.</p>';
   g.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{const s=SEGS.find(x=>x.idx===+b.dataset.r);s.state='antri';s.tries=0;renderSegs();pump()});
   const tx=$('tx');if(tx){const t=ordered.filter(x=>x.state==='ok').map(x=>x.text).join('\n\n');tx.textContent=t||'Belum ada transkrip.'}
   const ok=SEGS.filter(x=>x.state==='ok').length,sm=$('sm');if(sm&&recording)sm.textContent=ok?ok+' potongan sudah ditranskrip.':''}
